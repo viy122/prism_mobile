@@ -10,7 +10,7 @@ import {
   TextInput,
   ActivityIndicator,
 } from 'react-native';
-import { useLocalSearchParams, useNavigation } from 'expo-router';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AppHeader from '@/src/components/AppHeader';
 import { useAuth } from '@/src/context/AuthContext';
@@ -44,6 +44,7 @@ export default function RequestDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const navigation = useNavigation();
+  const router = useRouter();
 
   const [actionLoading, setActionLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -221,6 +222,18 @@ export default function RequestDetailScreen() {
               </View>
             );
           })}
+        </View>
+
+        {/* Upload Signed PR Scan */}
+        <View style={styles.uploadSection}>
+          <TouchableOpacity
+            style={styles.uploadScanBtn}
+            onPress={() => router.push({ pathname: '/(app)/requests/scan', params: { id: pr.id, pr_number: pr.number } })}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="camera-outline" size={18} color={COLORS.white} />
+            <Text style={styles.uploadScanBtnText}>Upload Signed PR Scan</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={{ height: 100 }} />
@@ -457,6 +470,28 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.md,
   },
   actionButtonText: { fontSize: FONT_SIZE.sm, fontFamily: FONTS.bold, color: COLORS.white },
+
+  uploadSection: {
+    paddingHorizontal: SPACING.md,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.xs,
+  },
+  uploadScanBtn: {
+    backgroundColor: COLORS.primary,
+    borderRadius: RADIUS.md,
+    height: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.sm,
+    ...SHADOW.sm,
+  },
+  uploadScanBtnText: {
+    fontSize: FONT_SIZE.base,
+    fontFamily: FONTS.bold,
+    color: COLORS.white,
+    letterSpacing: 0.2,
+  },
 
   modalOverlay: {
     flex: 1,

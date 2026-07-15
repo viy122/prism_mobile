@@ -4,9 +4,9 @@ import { View, ActivityIndicator } from 'react-native';
 import { COLORS } from '@/src/theme';
 
 export default function Index() {
-  const { user, isLoading } = useAuth();
+  const { user, isInitialized } = useAuth();
 
-  if (isLoading) {
+  if (!isInitialized) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.primary }}>
         <ActivityIndicator color={COLORS.white} size="large" />

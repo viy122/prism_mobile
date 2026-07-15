@@ -29,15 +29,18 @@ function NotifIcon({ color, size }: { color: string; size: number }) {
 
 export default function AppLayout() {
   const { user } = useAuth();
-  const isOfficeHead = user?.role === 'Office Head / Dean';
-  const isFinance = user?.role === 'Finance Office';
-  const isProcurement = user?.role === 'Procurement Office';
-  const isChancellor = user?.role === 'Chancellor';
+  const isOfficeHead     = user?.role === 'Office Head / Dean';
+  const isFinance        = user?.role === 'Finance Office';
+  const isProcurement    = user?.role === 'Procurement Office';
+  const isChancellor     = user?.role === 'Chancellor';
   const isViceChancellor = user?.role === 'Vice Chancellor';
+  const isAccounting     = user?.role === 'Accounting Office';
+  const isBac            = user?.role === 'BAC';
 
-  const showProposals = isOfficeHead || isFinance || isChancellor || isViceChancellor;
-  const showRequests = isOfficeHead || isFinance || isProcurement;
-  const showMarket = isOfficeHead;
+  const showProposals  = isOfficeHead || isFinance || isChancellor || isViceChancellor;
+  const showRequests   = isOfficeHead || isFinance || isProcurement;
+  const showMarket     = isOfficeHead;
+  const showSignatures = isOfficeHead || isViceChancellor || isAccounting || isChancellor || isBac;
 
   return (
     <Tabs
@@ -88,6 +91,14 @@ export default function AppLayout() {
           title: 'Requests',
           tabBarIcon: ({ color, size }) => <TabIcon name="cart-outline" color={color} size={size} />,
           tabBarItemStyle: showRequests ? undefined : { display: 'none' },
+        }}
+      />
+      <Tabs.Screen
+        name="signatures"
+        options={{
+          title: 'Signatures',
+          tabBarIcon: ({ color, size }) => <TabIcon name="create-outline" color={color} size={size} />,
+          tabBarItemStyle: showSignatures ? undefined : { display: 'none' },
         }}
       />
       <Tabs.Screen

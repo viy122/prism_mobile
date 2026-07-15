@@ -19,34 +19,34 @@ import { useAuth } from '@/src/context/AuthContext';
 import { COLORS, SPACING, RADIUS, FONT_SIZE, SHADOW, FONTS } from '@/src/theme';
 
 const DEMO_ACCOUNTS = [
-  { label: 'Office Head / Dean', sub: 'CICS — College of Informatics', username: 'office_head', avatar: require('@/assets/images/user1.png') },
-  { label: 'Finance Office', sub: 'Finance & Budget Management', username: 'finance', avatar: require('@/assets/images/user2.png') },
-  { label: 'Procurement Office', sub: 'BAC Secretariat', username: 'procurement', avatar: require('@/assets/images/user3.png') },
-  { label: 'Chancellor', sub: 'Office of the Chancellor', username: 'chancellor', avatar: null },
-  { label: 'Vice Chancellor', sub: 'Office of the Vice Chancellor', username: 'vice_chancellor', avatar: null },
+  { label: 'Office Head / Dean', sub: 'College of Engineering', email: 'msantos@bsu.edu.ph', avatar: require('@/assets/images/user1.png') },
+  { label: 'Office Head / Dean', sub: 'College of Business Administration', email: 'jdelacruz@bsu.edu.ph', avatar: require('@/assets/images/user2.png') },
+  { label: 'Vice Chancellor', sub: 'Office of the Vice Chancellor', email: 'jreyes@bsu.edu.ph', avatar: require('@/assets/images/user3.png') },
+  { label: 'Finance Office', sub: 'Budget Office', email: 'agarcia@bsu.edu.ph', avatar: null },
+  { label: 'System Administrator', sub: 'ICT Office', email: 'admin@bsu.edu.ph', avatar: null },
 ];
 
 export default function LoginScreen() {
   const { login, isLoading, error } = useAuth();
   const router = useRouter();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [email, setEmail]           = useState('msantos@bsu.edu.ph');
+  const [password, setPassword]     = useState('prism2025');
+  const [showPassword, setShowPassword]   = useState(false);
+  const [focusedField, setFocusedField]   = useState<string | null>(null);
   const [showDemoModal, setShowDemoModal] = useState(false);
 
   const handleSignIn = async () => {
-    if (!username.trim() || !password.trim()) {
+    if (!email.trim() || !password.trim()) {
       setShowDemoModal(true);
       return;
     }
-    const ok = await login(username.trim(), password);
+    const ok = await login(email.trim(), password);
     if (ok) router.replace('/(app)');
   };
 
-  const handleDemoLogin = async (u: string) => {
+  const handleDemoLogin = async (demoEmail: string) => {
     setShowDemoModal(false);
-    const ok = await login(u, 'password');
+    const ok = await login(demoEmail, 'prism2025');
     if (ok) router.replace('/(app)');
   };
 
@@ -54,7 +54,6 @@ export default function LoginScreen() {
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {/* ── Full-screen crimson background ── */}
       <View style={styles.background}>
-        {/* Decorative circles */}
         <View style={styles.circle1} />
         <View style={styles.circle2} />
         <View style={styles.circle3} />
@@ -83,26 +82,27 @@ export default function LoginScreen() {
           </View>
         ) : null}
 
-        {/* Username */}
+        {/* Email */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Username</Text>
-          <View style={[styles.inputRow, focusedField === 'user' && styles.inputRowFocused]}>
+          <Text style={styles.fieldLabel}>Email</Text>
+          <View style={[styles.inputRow, focusedField === 'email' && styles.inputRowFocused]}>
             <Ionicons
-              name="person-outline"
+              name="mail-outline"
               size={16}
-              color={focusedField === 'user' ? COLORS.primary : COLORS.textMuted}
+              color={focusedField === 'email' ? COLORS.primary : COLORS.textMuted}
               style={styles.inputIcon}
             />
             <TextInput
               style={styles.input}
-              value={username}
-              onChangeText={setUsername}
-              placeholder="Enter username"
+              value={email}
+              onChangeText={setEmail}
+              placeholder="Enter email address"
               placeholderTextColor={COLORS.textDisabled}
               autoCapitalize="none"
               autoCorrect={false}
+              keyboardType="email-address"
               returnKeyType="next"
-              onFocus={() => setFocusedField('user')}
+              onFocus={() => setFocusedField('email')}
               onBlur={() => setFocusedField(null)}
             />
           </View>
@@ -151,6 +151,10 @@ export default function LoginScreen() {
           }
         </TouchableOpacity>
 
+        <TouchableOpacity onPress={() => setShowDemoModal(true)} style={styles.demoLink}>
+          <Text style={styles.demoLinkText}>View demo accounts</Text>
+        </TouchableOpacity>
+
         <Text style={styles.footer}>PRISM v1.0 · Batangas State University</Text>
       </View>
 
@@ -168,7 +172,7 @@ export default function LoginScreen() {
             <View style={styles.modalHeader}>
               <View>
                 <Text style={styles.modalTitle}>Demo Accounts</Text>
-                <Text style={styles.modalSubtitle}>Password for all: <Text style={styles.passHighlight}>password</Text></Text>
+                <Text style={styles.modalSubtitle}>Password for all: <Text style={styles.passHighlight}>prism2025</Text></Text>
               </View>
               <TouchableOpacity onPress={() => setShowDemoModal(false)} style={styles.closeBtn}>
                 <Ionicons name="close" size={20} color={COLORS.textMuted} />
@@ -178,9 +182,9 @@ export default function LoginScreen() {
             <ScrollView showsVerticalScrollIndicator={false}>
               {DEMO_ACCOUNTS.map(acc => (
                 <TouchableOpacity
-                  key={acc.username}
+                  key={acc.email}
                   style={styles.demoRow}
-                  onPress={() => handleDemoLogin(acc.username)}
+                  onPress={() => handleDemoLogin(acc.email)}
                   disabled={isLoading}
                   activeOpacity={0.7}
                 >
@@ -193,6 +197,7 @@ export default function LoginScreen() {
                   <View style={styles.demoInfo}>
                     <Text style={styles.demoLabel}>{acc.label}</Text>
                     <Text style={styles.demoSub}>{acc.sub}</Text>
+                    <Text style={styles.demoEmail}>{acc.email}</Text>
                   </View>
                   <View style={styles.demoArrow}>
                     <Ionicons name="chevron-forward" size={14} color={COLORS.primary} />
@@ -211,7 +216,6 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.primary },
 
-  /* Crimson background */
   background: {
     flex: 1,
     alignItems: 'center',
@@ -247,7 +251,6 @@ const styles = StyleSheet.create({
     left: 30,
   },
 
-  /* Brand section */
   brandSection: {
     alignItems: 'center',
     paddingHorizontal: SPACING.xl,
@@ -286,7 +289,6 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
 
-  /* Login card */
   card: {
     backgroundColor: COLORS.surface,
     borderTopLeftRadius: 28,
@@ -380,14 +382,23 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     letterSpacing: 0.3,
   },
+  demoLink: {
+    alignItems: 'center',
+    paddingVertical: SPACING.sm,
+    marginTop: SPACING.xs,
+  },
+  demoLinkText: {
+    fontSize: FONT_SIZE.sm,
+    fontFamily: FONTS.semibold,
+    color: COLORS.primary,
+  },
   footer: {
     textAlign: 'center',
     fontSize: FONT_SIZE.xs,
     color: COLORS.textDisabled,
-    marginTop: SPACING.md,
+    marginTop: SPACING.xs,
   },
 
-  /* Demo modal */
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.45)',
@@ -466,6 +477,12 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.xs,
     color: COLORS.textMuted,
     marginTop: 2,
+  },
+  demoEmail: {
+    fontSize: FONT_SIZE.xs,
+    color: COLORS.primary,
+    fontFamily: FONTS.semibold,
+    marginTop: 1,
   },
   demoArrow: {
     width: 28,

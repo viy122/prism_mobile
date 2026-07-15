@@ -4,6 +4,9 @@ export type UserRole =
   | 'Procurement Office'
   | 'Chancellor'
   | 'Vice Chancellor'
+  | 'Accounting Office'
+  | 'BAC'
+  | 'Cashier'
   | 'System Administrator';
 
 export interface User {
