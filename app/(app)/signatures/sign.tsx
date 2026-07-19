@@ -140,7 +140,7 @@ export default function SignScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader title="Sign Document" onBack={() => router.back()} />
+      <AppHeader title="Scan & Sign" onBack={() => router.back()} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {/* Document info */}
@@ -156,29 +156,33 @@ export default function SignScreen() {
           </View>
         </View>
 
-        {/* Photo section */}
-        <Text style={styles.sectionLabel}>Photo of Signed Document</Text>
-        <Text style={styles.sectionHint}>Take a clear photo of the signed page.</Text>
+        {/* Scan section */}
+        <Text style={styles.sectionLabel}>Scan Signed Document</Text>
+        <Text style={styles.sectionHint}>Point your camera at the entire signed page. The system will check for your signature.</Text>
 
         {photoUri ? (
           <View style={styles.previewBox}>
             <Image source={{ uri: photoUri }} style={styles.preview} resizeMode="cover" />
             <TouchableOpacity style={styles.retakeBtn} onPress={() => { setPhotoUri(null); setPendingConfirm(null); }}>
               <Ionicons name="refresh-outline" size={14} color={COLORS.white} />
-              <Text style={styles.retakeBtnText}>Retake</Text>
+              <Text style={styles.retakeBtnText}>Rescan</Text>
             </TouchableOpacity>
           </View>
         ) : (
-          <View style={styles.photoButtons}>
-            <TouchableOpacity style={[styles.photoBtn, styles.photoBtnCamera]} onPress={() => pickImage(true)} activeOpacity={0.8}>
-              <Ionicons name="camera-outline" size={22} color={COLORS.white} />
-              <Text style={styles.photoBtnText}>Take Photo</Text>
+          <>
+            <TouchableOpacity style={styles.scanBtn} onPress={() => pickImage(true)} activeOpacity={0.8}>
+              <View style={styles.scanIconCircle}>
+                <Ionicons name="scan-outline" size={36} color={COLORS.primary} />
+              </View>
+              <Text style={styles.scanBtnLabel}>Scan Signed Document</Text>
+              <Text style={styles.scanBtnSub}>Opens camera — point at the signed page</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.photoBtn, styles.photoBtnGallery]} onPress={() => pickImage(false)} activeOpacity={0.8}>
-              <Ionicons name="images-outline" size={22} color={COLORS.primary} />
-              <Text style={[styles.photoBtnText, { color: COLORS.primary }]}>From Gallery</Text>
+
+            <TouchableOpacity style={styles.galleryLink} onPress={() => pickImage(false)} activeOpacity={0.7}>
+              <Ionicons name="images-outline" size={14} color={COLORS.textMuted} />
+              <Text style={styles.galleryLinkText}>Or choose from gallery</Text>
             </TouchableOpacity>
-          </View>
+          </>
         )}
 
         {/* Third signer choice */}
@@ -257,7 +261,7 @@ export default function SignScreen() {
               ? <ActivityIndicator color={COLORS.white} />
               : <>
                   <Ionicons name="create-outline" size={18} color={COLORS.white} />
-                  <Text style={styles.actionBtnText}>Submit Signature</Text>
+                  <Text style={styles.actionBtnText}>Submit Scan</Text>
                 </>
             }
           </TouchableOpacity>
@@ -292,11 +296,27 @@ const styles = StyleSheet.create({
   section:      { marginTop: SPACING.md },
   optional:     { fontFamily: FONTS.regular, color: COLORS.textMuted },
 
-  photoButtons: { flexDirection: 'row', gap: SPACING.sm, marginBottom: SPACING.md },
-  photoBtn:     { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACING.xs, borderRadius: RADIUS.md, paddingVertical: 14, ...SHADOW.sm },
-  photoBtnCamera:  { backgroundColor: COLORS.primary },
-  photoBtnGallery: { backgroundColor: COLORS.surface, borderWidth: 1.5, borderColor: COLORS.primary },
-  photoBtnText:    { fontSize: FONT_SIZE.sm, fontFamily: FONTS.bold, color: COLORS.white },
+  scanBtn: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.md,
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    paddingVertical: SPACING.xl,
+    marginBottom: SPACING.sm,
+    ...SHADOW.sm,
+  },
+  scanIconCircle: {
+    width: 72, height: 72, borderRadius: 36,
+    backgroundColor: COLORS.primaryLight ?? '#EFF6FF',
+    alignItems: 'center', justifyContent: 'center',
+    marginBottom: SPACING.sm,
+  },
+  scanBtnLabel: { fontSize: FONT_SIZE.md, fontFamily: FONTS.bold, color: COLORS.primary, marginBottom: 4 },
+  scanBtnSub:   { fontSize: FONT_SIZE.xs, fontFamily: FONTS.regular, color: COLORS.textMuted },
+  galleryLink:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginBottom: SPACING.md, paddingVertical: 6 },
+  galleryLinkText: { fontSize: FONT_SIZE.xs, fontFamily: FONTS.regular, color: COLORS.textMuted },
 
   previewBox: { borderRadius: RADIUS.md, overflow: 'hidden', marginBottom: SPACING.md, ...SHADOW.sm },
   preview:    { width: '100%', height: 220 },

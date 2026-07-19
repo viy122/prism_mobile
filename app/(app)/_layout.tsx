@@ -1,19 +1,37 @@
+import { useState, useEffect } from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '@/src/context/AuthContext';
-import { COLORS } from '@/src/theme';
 import { View, Text, StyleSheet } from 'react-native';
-import { MOCK_NOTIFICATIONS } from '@/src/data/mockData';
+import { useAuth } from '@/src/context/AuthContext';
+import { API_BASE_URL } from '@/src/config/api';
+import { COLORS } from '@/src/theme';
 
 function TabIcon({ name, color, size }: { name: any; color: string; size: number }) {
   return <Ionicons name={name} size={size} color={color} />;
 }
 
 function NotifIcon({ color, size }: { color: string; size: number }) {
-  const { user } = useAuth();
-  const unread = user
-    ? (MOCK_NOTIFICATIONS[user.id] ?? []).filter((n) => !n.read_at).length
-    : 0;
+  const { token } = useAuth();
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+
+    const fetchCount = async () => {
+      try {
+        const res  = await fetch(`${API_BASE_URL}/notifications/unread-count`, {
+          headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+        });
+        const data = await res.json();
+        if (active && res.ok) setUnread(data.unread ?? 0);
+      } catch {}
+    };
+
+    fetchCount();
+    const interval = setInterval(fetchCount, 60000);
+    return () => { active = false; clearInterval(interval); };
+  }, [token]);
 
   return (
     <View>
@@ -30,16 +48,11 @@ function NotifIcon({ color, size }: { color: string; size: number }) {
 export default function AppLayout() {
   const { user } = useAuth();
   const isOfficeHead     = user?.role === 'Office Head / Dean';
-  const isFinance        = user?.role === 'Finance Office';
-  const isProcurement    = user?.role === 'Procurement Office';
-  const isChancellor     = user?.role === 'Chancellor';
   const isViceChancellor = user?.role === 'Vice Chancellor';
   const isAccounting     = user?.role === 'Accounting Office';
+  const isChancellor     = user?.role === 'Chancellor';
   const isBac            = user?.role === 'BAC';
 
-  const showProposals  = isOfficeHead || isFinance || isChancellor || isViceChancellor;
-  const showRequests   = isOfficeHead || isFinance || isProcurement;
-  const showMarket     = isOfficeHead;
   const showSignatures = isOfficeHead || isViceChancellor || isAccounting || isChancellor || isBac;
 
   return (
@@ -70,30 +83,6 @@ export default function AppLayout() {
         }}
       />
       <Tabs.Screen
-        name="proposals"
-        options={{
-          title: 'Proposals',
-          tabBarIcon: ({ color, size }) => <TabIcon name="document-text-outline" color={color} size={size} />,
-          tabBarItemStyle: showProposals ? undefined : { display: 'none' },
-        }}
-      />
-      <Tabs.Screen
-        name="market-scoping"
-        options={{
-          title: 'Market',
-          tabBarIcon: ({ color, size }) => <TabIcon name="search-outline" color={color} size={size} />,
-          tabBarItemStyle: showMarket ? undefined : { display: 'none' },
-        }}
-      />
-      <Tabs.Screen
-        name="requests"
-        options={{
-          title: 'Requests',
-          tabBarIcon: ({ color, size }) => <TabIcon name="cart-outline" color={color} size={size} />,
-          tabBarItemStyle: showRequests ? undefined : { display: 'none' },
-        }}
-      />
-      <Tabs.Screen
         name="signatures"
         options={{
           title: 'Signatures',
@@ -102,10 +91,10 @@ export default function AppLayout() {
         }}
       />
       <Tabs.Screen
-        name="reports"
+        name="track"
         options={{
-          title: 'Reports',
-          tabBarIcon: ({ color, size }) => <TabIcon name="bar-chart-outline" color={color} size={size} />,
+          title: 'Track',
+          tabBarIcon: ({ color, size }) => <TabIcon name="pulse-outline" color={color} size={size} />,
         }}
       />
       <Tabs.Screen
@@ -115,6 +104,12 @@ export default function AppLayout() {
           tabBarIcon: ({ color, size }) => <NotifIcon color={color} size={size} />,
         }}
       />
+
+      {/* Hidden routes — removed from tab bar but files preserved */}
+      <Tabs.Screen name="proposals"     options={{ href: null }} />
+      <Tabs.Screen name="market-scoping" options={{ href: null }} />
+      <Tabs.Screen name="requests"      options={{ href: null }} />
+      <Tabs.Screen name="reports"       options={{ href: null }} />
     </Tabs>
   );
 }

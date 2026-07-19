@@ -54,15 +54,26 @@ export default function SignatureQueueScreen() {
     if (isRefresh) setRefreshing(true);
     else setLoading(true);
     setError(null);
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
     try {
       const res = await fetch(`${API_BASE_URL}/my-signatures`, {
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+        signal: controller.signal,
       });
+      clearTimeout(timeout);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? 'Failed to load queue');
       setItems(data.items ?? []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load signature queue');
+      clearTimeout(timeout);
+      if (err instanceof Error && err.name === 'AbortError') {
+        setError('Request timed out. Make sure the server is running.');
+      } else {
+        setError(err instanceof Error ? err.message : 'Could not load signature queue');
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -73,14 +84,10 @@ export default function SignatureQueueScreen() {
 
   const handleSign = (item: SignatureQueueItem) => {
     router.push({
-      pathname: '/(app)/signatures/sign',
+      pathname: '/(app)/signatures/document',
       params: {
         docType:                   item.docType,
         id:                        String(item.id),
-        number:                    item.number,
-        title:                     item.title,
-        office:                    item.office,
-        stageLabel:                item.stageLabel,
         requiresThirdSignerChoice: item.requiresThirdSignerChoice ? 'true' : 'false',
       },
     });
