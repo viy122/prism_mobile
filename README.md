@@ -1,50 +1,65 @@
-# Welcome to your Expo app 👋
+# PRISM Mobile Companion
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An Expo/React Native client for the PRISM campus procurement system. It connects to the existing Laravel API rather than maintaining an independent procurement database.
 
-## Get started
+**Scope:** mobile companion project. The main PRISM web system is used by our university's Procurement Office; that does not establish a separate production rollout of this mobile client.
 
-1. Install dependencies
+[PRISM case study](https://portfolio-two-flame-45.vercel.app/#project-prism/walkthrough/case-study.md) · [Companion project details](https://portfolio-two-flame-45.vercel.app/#project-prism-mobile)
+
+## Application areas
+
+- Sign-in and authenticated navigation
+- Budget proposals and purchase requests
+- Document tracking and signature screens
+- Market-scoping interface
+- Reports and notifications
+
+Available actions depend on the connected backend, account permissions, device support, and configuration.
+
+## Stack
+
+Expo SDK 54, React Native 0.81, React 19, TypeScript, and Expo Router. The project also uses Expo SecureStore, Camera, Image Picker, and Notifications.
+
+## Run locally
+
+1. Install a Node.js version supported by Expo SDK 54 and install the locked dependencies:
 
    ```bash
-   npm install
+   npm ci
    ```
 
-2. Start the app
+2. Set `API_BASE_URL` in [`src/config/api.ts`](src/config/api.ts) to your reachable PRISM API base URL, including `/api`.
+
+   The checked-in temporary tunnel address is an example from development, not a permanent service endpoint. On a physical phone, `localhost` refers to the phone itself; use a reachable development-server address.
+
+3. Start the app:
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+   Use `npm run android`, `npm run ios`, or `npm run web` for the intended target. iOS simulator use requires macOS. Use an appropriate development build when the selected native feature is unavailable in Expo Go.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+4. Sign in with an authorized account on your test PRISM backend and verify the role-specific screens.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Notifications
 
-## Get a fresh project
+Remote push requires compatible device/build support, permission, Expo/EAS project configuration, and the backend push-token endpoint. Source code for a notification screen alone is not proof that remote delivery is configured.
 
-When you're ready, run:
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| `app/` | File-based routes and application screens |
+| `src/config/api.ts` | Backend base URL |
+| `src/` | Supporting application code |
+| `components/` | Reusable interface components |
+| `assets/` | Images and bundled assets |
+
+## Check the source
 
 ```bash
-npm run reset-project
+npm run lint
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Do not run `reset-project` as a setup step: it is the starter-template reset utility. Backend credentials and third-party service secrets belong on the server, not in the mobile bundle.
